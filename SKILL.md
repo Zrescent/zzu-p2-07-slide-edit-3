@@ -66,7 +66,7 @@ description: 从论文、数据和真实模板生成学术演示，或依据指�
 
 `python "$SKILL_ROOT/scripts/compare_renders.py" --before /app/work/before_preview --after /app/output/preview --allowed-slides 2 --output /app/work/render_diff.json --diff-dir /app/work/render_diffs`
 
-允许页之外出现像素差异时检查字体替换、母版变化及渲染器差异，不能用容差掩盖误改。预览只能从实际 PPTX 导出；没有 LibreOffice 或 PowerPoint 时将预览状态标为失败/未验证，不生成假预览。
+允许页之外出现像素差异时检查字体替换、母版变化及渲染器差异，不能用容差掩盖误改。预览只能从实际 PPTX 导出；没有 LibreOffice/soffice 时保留可编辑 PPTX 等部分结果，将 `preview_status` 标为 `unavailable`、交付状态标为 `partial`，不生成假预览。
 
 最终检查页数、听众与时长、原生可编辑性、母版版式继承、文字溢出、字体替换、图号/单位/术语、图表与备注/引用联动、证据可定位性、文件可重开及路径可打开。自动检查不能证明科学内容正确；需要作者判断的项目列入 `human_review`。
 
@@ -82,6 +82,6 @@ description: 从论文、数据和真实模板生成学术演示，或依据指�
 
 ## 6. 依赖与失败分支
 
-Python 依赖见 `requirements.txt`。LibreOffice（Linux/macOS/Windows）或 Windows PowerPoint 用于真实 PDF 导出；PyMuPDF 用于 PDF 转 PNG。缺 Python 依赖、缺材料、模板版式不存在、对象 ID 不匹配、图表类型不兼容、保留项冲突、渲染失败分别报告，不通过安装来源不明脚本或伪造结果绕过。
+Python 依赖见 `requirements.txt`。真实 PDF 导出仅使用 Linux 可调用的 LibreOffice/soffice；PyMuPDF 用于 PDF 转 PNG。缺 Python 依赖、缺材料、缺渲染器、模板版式不存在、对象 ID 不匹配、图表类型不兼容、保留项冲突、渲染失败分别报告，不通过安装来源不明脚本或伪造结果绕过。
 
 完整字段格式和最小示例见 `references/schemas.md`。开源方法核验与采用边界见 `references/THIRD_PARTY_NOTICES.md`。

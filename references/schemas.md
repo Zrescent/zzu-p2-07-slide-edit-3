@@ -2,7 +2,7 @@
 
 ## 环境与依赖
 
-Python 3.10+。在已隔离的 Python 环境中安装 `requirements.txt`；真实渲染另需 LibreOffice，或 Windows 上已安装的 Microsoft PowerPoint。PDF 转 PNG 使用 PyMuPDF。无需 Node.js。
+Python 3.10+。在已隔离的 Python 环境中安装 `requirements.txt`；真实渲染仅依赖 Linux 可调用的 LibreOffice/soffice，PDF 转 PNG 使用 PyMuPDF，无需 Node.js。缺少 soffice 时不伪造预览，保留 PPTX、证据和版本等部分结果，并将交付状态记为 `partial`。
 
 最小输入由 `case.json`、`task.md`、真实模板或原稿、论文/数据材料组成。脚本只接受显式路径；相对路径以 JSON 规范文件所在目录解析。以下 JSON 是接口示例，不是任何正式案例的答案。
 

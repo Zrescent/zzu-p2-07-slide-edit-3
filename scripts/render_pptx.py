@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export a real PPTX to PDF with LibreOffice/PowerPoint, then rasterize each PDF page."""
+"""Export a real PPTX to PDF with LibreOffice/soffice, then rasterize each PDF page."""
 from __future__ import annotations
 
 import argparse
@@ -62,29 +62,6 @@ def export_libreoffice(source: Path, output_dir: Path) -> tuple[Path, str]:
     return pdf, "libreoffice"
 
 
-def export_powerpoint(source: Path, output_dir: Path) -> tuple[Path, str]:
-    if os.name != "nt":
-        raise SkillError("PowerPoint COM export is only available on Windows")
-    pdf = output_dir / f"{source.stem}.pdf"
-    script = Path(__file__).resolve().with_name("export_powerpoint.ps1")
-    command = [
-        "powershell.exe",
-        "-NoProfile",
-        "-NonInteractive",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-File",
-        str(script),
-        "-Path",
-        str(source),
-        "-PdfPath",
-        str(pdf),
-    ]
-    completed = run_command(command)
-    if completed.returncode != 0 or not pdf.is_file():
-        raise SkillError(f"PowerPoint export failed: {completed.stdout}\n{completed.stderr}")
-    return pdf, "powerpoint"
-
 
 def pdf_to_png(pdf: Path, output_dir: Path, dpi: int) -> list[dict[str, Any]]:
     try:
@@ -121,14 +98,9 @@ def render(source: Path, output_dir: Path, engine: str, dpi: int) -> dict[str, A
     pdf_path = output_dir / f"{source.stem}.pdf"
     if pdf_path.exists() or any(output_dir.glob("slide-*.png")) or (output_dir / "render_manifest.json").exists():
         raise SkillError(f"Preview output is not empty; choose a new directory: {output_dir}")
-    if engine == "libreoffice":
-        exporters = [export_libreoffice]
-    elif engine == "powerpoint":
-        exporters = [export_powerpoint]
-    elif engine == "auto":
-        exporters = [export_powerpoint, export_libreoffice] if os.name == "nt" else [export_libreoffice]
-    else:
-        raise SkillError(f"Unknown render engine: {engine}")
+    if engine not in {"auto", "libreoffice"}:
+        raise SkillError(f"Unknown render engine: {engine}; only LibreOffice/soffice is supported")
+    exporters = [export_libreoffice]
     failures = []
     with tempfile.TemporaryDirectory(prefix=".render-staging-", dir=output_dir.parent) as staging_value:
         staging = Path(staging_value)
@@ -168,7 +140,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", required=True)
     parser.add_argument("--output-dir", required=True)
-    parser.add_argument("--engine", choices=["auto", "libreoffice", "powerpoint"], default="auto")
+    parser.add_argument("--engine", choices=["auto", "libreoffice"], default="auto")
     parser.add_argument("--dpi", type=int, default=144)
     args = parser.parse_args()
     try:
